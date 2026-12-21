@@ -1,6 +1,6 @@
 # tasmofleet for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for tasmofleet 0.60.0,
+A TOS 7 Docker application package for tasmofleet 0.60.0-2,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/hellwand/tasmofleet
 Help / documentation: https://github.com/hellwand/tasmofleet
