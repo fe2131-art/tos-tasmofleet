@@ -82,21 +82,28 @@ services:
       # set: the firmware listener only starts once a firmware
       # base URL is configured (upstream internal/app/app.go),
       # so the default :80 listener never binds at startup
-      # and no privileged port is needed as uid 1000.
-    # user: "1000:1000" is DELIBERATE (V1 remediation). The
-    # image's final stage is distroless nonroot (uid 65532 by
-    # default); this line pins the UID explicitly to 1000.
-    # Upstream documents this exact use: "set an explicit
-    # user: <uid>:<gid> in Compose (or --user) that owns the
-    # directory". The app performs no chown/su/gosu (Go binary
-    # only, verified from the upstream source) and fails fast
-    # with a clear error if /data is not writable by the
-    # running uid. /data must not be mounted noexec
-    # (decode-config self-extracts under /data/tmp). No
-    # privileged mode, host networking or device access is
-    # needed. This non-root user is disclosed in the .lang in
-    # all 26 languages and in the submission Remarks.
-    user: "1000:1000"
+      # and no privileged port is needed as uid 65532.
+    # user: "65532:65532" is DELIBERATE (F2 remediation,
+    # 2026-12-21 review of 0.60.0 aarch64). The image's final
+    # stage is distroless nonroot (uid 65532 by default) and
+    # the TOS installer chowns the appdata folder to that
+    # image-default user, so the 0.60.0 package's explicit
+    # user 1000:1000 could not read the generated
+    # /data/tasmofleet.env and the container restarted in a
+    # loop (ExitCode=1, port 19410 never exposed). Running as
+    # the image-default non-root uid 65532 matches the
+    # installer-owned directory. Upstream documents an
+    # explicit user: that owns the directory; 65532 is the
+    # image's own non-root user. The app performs no
+    # chown/su/gosu (Go binary only, verified from the
+    # upstream source) and fails fast with a clear error if
+    # /data is not writable by the running uid. /data must
+    # not be mounted noexec (decode-config self-extracts
+    # under /data/tmp). No privileged mode, host networking
+    # or device access is needed. This non-root user is
+    # disclosed in the .lang in all 26 languages and in the
+    # submission Remarks.
+    user: "65532:65532"
     # NO custom entrypoint (deliberate). The image is
     # distroless: it ships no shell, so no wrapper script can
     # run inside it. The image default ENTRYPOINT
