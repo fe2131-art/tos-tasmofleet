@@ -72,6 +72,25 @@ services:
     environment:
       - TZ=${TZ:-Asia/Shanghai}
       - no_proxy=127.0.0.1,localhost
+      # F10 remediation (0.60.0-4, 2026-12-24 review of 0.60.0-3 aarch64):
+      # TASMOFLEET_LOG_LEVEL=error suppresses the one-time setup link
+      # that upstream prints to the container log at Warn level on every
+      # start until the admin has a password (internal/auth/bootstrap.go:
+      # slog.WarnContext with the setup token link; internal/app/
+      # services.go: NewLogger applies LOG_LEVEL to a shared LevelVar).
+      # The password itself was never logged; the token link was. With
+      # error level, no Warn/Info line is emitted, so no token, password
+      # or setup link can appear in the log. Environment wins over the
+      # env file (internal/config/load.go), so a LOG_LEVEL in
+      # /data/tasmofleet.env cannot re-enable it, and the setting is
+      # locked in the UI (ui:"lock"). Cost: all warnings and info lines
+      # are hidden too (e.g. "FIRMWARE_BASE_URL is not set",
+      # "firmware: index refreshed"); error lines still show. The setup
+      # flow does not need the link: the admin signs in with the
+      # generated password from initial-admin-password (mode 600) and
+      # changes it at the first sign-in (see the .lang). Do NOT lower
+      # this to warn: the link itself is logged at Warn.
+      - TASMOFLEET_LOG_LEVEL=error
       # NOTE: TASMOFLEET_INITIAL_ADMIN_PASSWORD is deliberately
       # NOT set here. Upstream generates a random password on
       # first start into initial-admin-password in the data
